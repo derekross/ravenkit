@@ -69,7 +69,7 @@ never move as you level. Talent spells fall back to a baseline spell when you do
 | F | RK PetSpecial: Spell Lock / Seduction on focus > mouseover > target (9) | RK PetUtility: Devour Magic / Sacrifice / Lash of Pain / Fire Shield (33) |
 | C | RK Banish, mouseover first (10) | RK FocusFear: Fear on focus > mouseover > target (34) |
 | MOUSE4 | RK Fear, mouseover first (11) | Howl of Terror (36, same button as X) |
-| MOUSE5 | RK Panic: Death Coil (cancels your cast), Sacrifice before it's learned (12) | Health Funnel (35) |
+| MOUSE5 | Death Coil (12) | Health Funnel (35) |
 | X | Howl of Terror (36) | RK PetAssist: pet attacks party1's target (no button) |
 | Z | Healthstone (no button) | Soulstone: mouseover > friendly target > you (no button) |
 | CTRL-1 / CTRL-2 | Pet Attack / Pet Follow (pet bar, Blizzard's default keys) | |
@@ -89,7 +89,7 @@ learned, so they change with your talents). `/ravenkit status` lists each key.
 RavenKit keeps the bodies up to date when spells change. If you edit one in the macro window,
 auto-fill leaves your version alone; `/ravenkit setup` resets it to RavenKit's body. To change
 a macro for good, edit it in `RavenKit.lua`. RavenKit only touches its own character macros,
-never an account-wide macro with the same name. It uses 14 character macros.
+never an account-wide macro with the same name. It uses 13 character macros.
 
 ## Editing
 
@@ -120,6 +120,10 @@ was placed).
 MIT. See `LICENSE`.
 
 ## Changelog
+
+### 0.3.4
+- MOUSE5 is plain Death Coil (slot 12). The RK Panic macro is gone; delete the old one from
+  your macro list if you like.
 
 ### 0.3.3
 - Published on CurseForge (project 1794317) as a WoW Forever addon.

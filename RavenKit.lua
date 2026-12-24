@@ -140,14 +140,6 @@ local PROFILES = {
 				body = ("#showtooltip %s\n/cast [@mouseover,harm,nodead][] %s"):format(S.fear, S.fear) },
 			{ name = "RK FocusFear", icon = "Spell_Shadow_Possession", spells = { S.fear },
 				body = ("#showtooltip %s\n/cast [@focus,harm,nodead][@mouseover,harm,nodead][] %s"):format(S.fear, S.fear) },
-			-- MOUSE5: Death Coil (cancels your cast); Voidwalker Sacrifice until it's learned.
-			{ name = "RK Panic", icon = "Spell_Shadow_DeathCoil", spells = { S.deathCoil },
-				body = function(_, known)
-					if known(S.deathCoil) then
-						return ("#showtooltip %s\n/stopcasting\n/cast [@mouseover,harm,nodead][] %s"):format(S.deathCoil, S.deathCoil)
-					end
-					return ("#showtooltip\n/cast [pet:Voidwalker] %s"):format(S.sacrifice)
-				end },
 			-- SHIFT-1: Shadowburn (cancels your cast) if talented, else Searing Pain.
 			{ name = "RK Burst", icon = "Spell_Fire_SoulBurn", spells = { S.shadowburn, S.searingPain },
 				body = function(_, known)
@@ -193,7 +185,7 @@ local PROFILES = {
 			{ key = "F", slot = 9, macro = "RK PetSpecial" },
 			{ key = "C", slot = 10, macro = "RK Banish" },
 			{ key = "BUTTON4", slot = 11, macro = "RK Fear" },
-			{ key = "BUTTON5", slot = 12, macro = "RK Panic" },
+			{ key = "BUTTON5", slot = 12, spell = S.deathCoil },
 			-- Bar 3: SHIFT layer (+ X)
 			{ key = "SHIFT-1", slot = 25, macro = "RK Burst" },
 			{ key = "SHIFT-2", slot = 26, spell = { S.siphonLife, S.drainMana } },
