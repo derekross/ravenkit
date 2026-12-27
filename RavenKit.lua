@@ -1,6 +1,9 @@
 -- RavenKit: on demand (/ravenkit setup) creates the character's macros, places spells and
 -- macros into reserved action slots, sets keybinds (with /ravenkit undo), and fills the
 -- reserved slots as new spells are learned. Nothing happens until setup is run once.
+-- The gear tracker (/ravenkit gear) is separate: Gear.lua, with its list in GearData.lua.
+
+local _, ns = ...
 
 -- =====================================================================================
 -- Config. Edit names here; everything below reads from these tables.
@@ -715,6 +718,7 @@ local function Help()
 	Print("/ravenkit setup  - create macros, fill reserved action slots, set keybinds")
 	Print("/ravenkit status - each key, what it's bound to, learned or not")
 	Print("/ravenkit undo   - restore the key bindings RavenKit replaced")
+	Print("/ravenkit gear   - pre-raid gear tracker (/ravenkit gear help for more)")
 end
 
 SLASH_RAVENKIT1 = "/ravenkit"
@@ -730,6 +734,8 @@ SlashCmdList.RAVENKIT = function(msg)
 		Status()
 	elseif cmd == "undo" then
 		RunSafe("Undo", UndoBindings)
+	elseif cmd == "gear" or cmd:find("^gear%s") then
+		ns.GearCommand(strtrim(cmd:sub(5)))
 	else
 		Help()
 	end

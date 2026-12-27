@@ -31,7 +31,27 @@ new `_..._` folder next to `_classic_beta_`, e.g. `_classic_`, and use its `Inte
 - `/ravenkit status` - each key, what it's bound to, and whether the spell is learned.
 - `/ravenkit undo` - restore every key binding RavenKit replaced (original values are kept from
   the first setup). Macros and action slots stay; auto-fill turns off until the next setup.
+- `/ravenkit gear` - the pre-raid gear tracker (below).
 - `/ravenkit help`
+
+## Gear tracker
+
+`/ravenkit gear` opens a window with the pre-raid list for a level 60 Horde Affliction warlock:
+what you have, what's missing and where to get it. It only reads and displays. It works without
+running setup, and undo doesn't touch it.
+
+- **Where to go** groups missing items by dungeon, vendor or craft, most first. **All slots** lists
+  all 16. Hover a row for the item and its backup.
+- Items count when equipped, in your bags or in your bank, and stay counted once seen. If that's
+  wrong (say you sold one), right-click the row to correct it; right-click again for automatic.
+- The top shows your Tarnished Undermine Reals against what's left to buy, and your Tailoring skill.
+- Entering a dungeon prints what you still need there. New items print a "Got it" line, and item
+  tooltips say when something is on the list.
+- `/ravenkit gear list` prints the missing items in chat.
+- `/ravenkit gear alerts`, `dungeon` or `tooltips` turns each of those on or off.
+- `/ravenkit gear reset` clears hand marks and re-reads your gear.
+
+The list is in `GearData.lua`. Offline test: `lua5.1 tools/gear_test.lua`.
 
 Rules it follows:
 - Never acts in combat: anything requested in combat runs when combat ends.
@@ -110,6 +130,8 @@ was placed).
 - `/use item:<id>` with target conditionals in RK Soulstone.
 - Spell ranks: whether Forever action buttons auto-upgrade ranks. RavenKit re-places the highest
   known rank either way.
+- The gear tracker: window layout, dungeon map IDs, and whether bank items can be counted before
+  the bank is opened.
 - Spellbook API used to find spells by name (C_SpellBook skill lines); falls back to
   C_Spell.GetSpellInfo(name).
 - Undo when the binding set was account-wide before setup (it switches back to the account set,
@@ -120,6 +142,9 @@ was placed).
 MIT. See `LICENSE`.
 
 ## Changelog
+
+### 0.4.0
+- New: pre-raid gear tracker, `/ravenkit gear`. See "Gear tracker" above.
 
 ### 0.3.4
 - MOUSE5 is plain Death Coil (slot 12). The RK Panic macro is gone; delete the old one from
