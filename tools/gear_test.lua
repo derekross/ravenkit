@@ -75,6 +75,11 @@ check("window lists all 16 slots", rows == 16 and win.title.text == "Pre-raid ge
 win.rows[2].scripts.OnClick(win.rows[2], "RightButton"); check("hand mark adds one", win.title.text:find("4 of 16"))
 win.rows[2].scripts.OnClick(win.rows[2], "RightButton"); check("second click undoes it", win.title.text:find("3 of 16"))
 win.rows[1].scripts.OnClick(win.rows[1], "RightButton"); check("can mark an owned item as needed", win.title.text:find("2 of 16"))
+local compartment
+for line in io.lines("RavenKit.toc") do compartment = compartment or line:match("^## AddonCompartmentFunc: (%S+)") end
+local was = win.shown
+_G[compartment]("RavenKit", "LeftButton"); check("compartment click toggles the window", win.shown == not was)
+_G[compartment]("RavenKit", "LeftButton"); check("and toggles it back", win.shown == was)
 out = {}; ns.GearCommand("dungeon"); check("switch off", said("Dungeon reminders: off"))
 for _, e in ipairs(ns.GEAR) do bags[e.best.id] = 1 end
 ns.GearCommand("reset"); RavenKitCharDB.gear.view = "missing"; ns.GearCommand(""); ns.GearCommand("")

@@ -47,6 +47,8 @@ running setup, and undo doesn't touch it.
 - The top shows your Tarnished Undermine Reals against what's left to buy, and your Tailoring skill.
 - Entering a dungeon prints what you still need there. New items print a "Got it" line, and item
   tooltips say when something is on the list.
+- RavenKit is also in the addon compartment (the addons button by the minimap): click it to open
+  or close the window.
 - `/ravenkit gear list` prints the missing items in chat.
 - `/ravenkit gear alerts`, `dungeon` or `tooltips` turns each of those on or off.
 - `/ravenkit gear reset` clears hand marks and re-reads your gear.
@@ -132,6 +134,7 @@ was placed).
   known rank either way.
 - The gear tracker: window layout, dungeon map IDs, and whether bank items can be counted before
   the bank is opened.
+- The addon compartment entry.
 - Spellbook API used to find spells by name (C_SpellBook skill lines); falls back to
   C_Spell.GetSpellInfo(name).
 - Undo when the binding set was account-wide before setup (it switches back to the account set,
@@ -142,6 +145,9 @@ was placed).
 MIT. See `LICENSE`.
 
 ## Changelog
+
+### 0.4.1
+- RavenKit is in the minimap's addon compartment; click it to open or close the gear window.
 
 ### 0.4.0
 - New: pre-raid gear tracker, `/ravenkit gear`. See "Gear tracker" above.

@@ -480,6 +480,12 @@ function ns.GearCommand(arg)
 	end
 end
 
+-- Global: the TOC's AddonCompartmentFunc names it. Clicking RavenKit in the addon compartment
+-- (the minimap's addons button) opens or closes the gear window.
+function RavenKit_OnAddonCompartmentClick()
+	ns.GearCommand("")
+end
+
 -- =====================================================================================
 -- Events
 -- =====================================================================================
