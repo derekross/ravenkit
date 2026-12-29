@@ -64,6 +64,10 @@ zone = { "Kalimdor", "none", 1 }; fire("PLAYER_ENTERING_WORLD")
 zone = { "Dire Maul", "party", 99999 }; fire("PLAYER_ENTERING_WORLD")
 check("falls back to the zone name", said("Sublime Wristguards"))
 out = {}; bags[226404] = 94; ns.GearCommand("list"); check("Real math at 94", said("ready to buy") and said("All: 106 to go"))
+bags[226404] = nil
+C_CurrencyInfo = { GetCurrencyInfo = function(id) return id == 3469 and { quantity = 47 } or nil end }
+out = {}; ns.GearCommand("list"); check("Reals read from the currency", said("Reals: 47.") and said("All: 153 to go."))
+C_CurrencyInfo = nil; bags[226404] = 94
 bags[272411] = 1; bags[226404] = 19; fire("BAG_UPDATE_DELAYED"); out = {}; ns.GearCommand("list")
 check("after buying the cloak", said("Weakness Analyzer: 106 to go."))
 tipHook(GameTooltip, { id = 13937 }); check("tooltip line", tipLines[#tipLines] == "RavenKit: best for Staff")

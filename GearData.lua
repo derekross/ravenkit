@@ -1,10 +1,11 @@
 -- RavenKit gear list: pre-raid gear for a level 60 Horde Affliction warlock. Edit it here.
--- Item IDs and drop chances: Wowhead's WoW Forever data, checked 2026-12-27. No item on
+-- Item IDs and drop chances: Wowhead's WoW Forever data, checked 2026-12-28. No item on
 -- the list is known to need Exalted reputation (the Hyjal rank for Demonheart is unconfirmed).
 
 local _, ns = ...
 
-ns.GEAR_REAL = 226404 -- Tarnished Undermine Real (an item, stack of 250)
+ns.GEAR_REAL_CURRENCY = 3469 -- Tarnished Undermine Real, a currency in Forever
+ns.GEAR_REAL = 226404 -- the older bag item of the same name, used if the currency isn't there
 ns.GEAR_TAILORING = 197 -- skill line
 
 -- Where items come from.
@@ -21,6 +22,7 @@ ns.GEAR_PLACES = {
 	tailoring = { name = "Tailoring" },
 	pix = { name = "Pix Xizzix, Stranglethorn Vale" },
 	darkmoon = { name = "Darkmoon Faire" },
+	silithus = { name = "Cenarion Hold, Silithus" },
 }
 
 -- One entry per slot, in character pane order.
@@ -36,9 +38,8 @@ ns.GEAR = {
 		backup = { id = 19426, name = "Orb of the Darkmoon", place = "darkmoon", how = "1,200 tickets" } },
 	{ key = "shoulders", slot = "Shoulders",
 		best = { id = 273942, name = "Demonheart Spaulders", place = "tailoring", skill = 300, boe = true,
-			how = "pattern needs Guardians of Hyjal reputation" },
-		backup = { id = 19050, name = "Mantle of the Timbermaw", place = "tailoring", skill = 290, boe = true,
-			how = "pattern needs Timbermaw Hold Revered" } },
+			how = "needs Hyjal reputation and a raid material" },
+		backup = { id = 14538, name = "Deadwalker Mantle", place = "scholo", how = "Rattlegore", drop = 12.1 } },
 	{ key = "back", slot = "Back",
 		best = { id = 272411, name = "Arcanoweave Cloak", place = "pix", real = 75 },
 		backup = { id = 279269, name = "Fel Cape", place = "tailoring", skill = 300, boe = true } },
@@ -46,8 +47,9 @@ ns.GEAR = {
 		best = { id = 14153, name = "Robe of the Void", place = "tailoring", skill = 295 },
 		backup = { id = 14136, name = "Robe of Winter Night", place = "tailoring", skill = 245, boe = true } },
 	{ key = "wrists", slot = "Wrists",
-		best = { id = 18497, name = "Sublime Wristguards", place = "dm", how = "Guard Mol'dar" },
-		backup = { id = 254067, name = "Netherpearl Cuffs", place = "tailoring" } },
+		best = { id = 21186, name = "Rockfury Bracers", place = "silithus",
+			how = "quest: Stalwart's Battlegear, Cenarion Circle Revered" },
+		backup = { id = 18497, name = "Sublime Wristguards", place = "dm", how = "Guard Mol'dar" } },
 	{ key = "hands", slot = "Hands",
 		best = { id = 18407, name = "Felcloth Gloves", place = "tailoring", skill = 280, boe = true },
 		backup = { id = 14146, name = "Gloves of Spell Mastery", place = "tailoring", boe = true } },
@@ -63,10 +65,10 @@ ns.GEAR = {
 		backup = { id = 254113, name = "Black Sandals", place = "tailoring", skill = 235 } },
 	{ key = "ring1", slot = "Ring 1",
 		best = { id = 22339, name = "Rune Band of Wizardry", place = "ubrs", how = "Lord Valthalak", drop = 24.4 },
-		backup = { id = 22433, name = "Don Mauricio's Band of Domination", place = "scholo", how = "Darkmaster Gandling", drop = 12.5 } },
-	{ key = "ring2", slot = "Ring 2",
-		best = { id = 272406, name = "Channeler's Ring", place = "pix", how = "price not confirmed" },
 		backup = { id = 12545, name = "Eye of Orgrimmar", place = "brd", how = "quest: The Princess Saved?" } },
+	{ key = "ring2", slot = "Ring 2",
+		best = { id = 22433, name = "Don Mauricio's Band of Domination", place = "scholo", how = "Darkmaster Gandling", drop = 12.5 },
+		backup = { id = 272406, name = "Channeler's Ring", place = "pix", real = 75 } },
 	{ key = "trinket1", slot = "Trinket 1",
 		best = { id = 272438, name = "Weakness Analyzer", place = "pix", real = 125 },
 		backup = { id = 12930, name = "Briarwood Reed", place = "ubrs", how = "Jed Runewatcher (rare)", drop = 34.6 } },

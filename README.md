@@ -146,6 +146,13 @@ MIT. See `LICENSE`.
 
 ## Changelog
 
+### 0.4.2
+- Fixed: Tarnished Undermine Reals always showed 0. They're a currency in WoW Forever, and are
+  now read as one. Hovering over them in the currency list shows how many more you need.
+- Gear list re-checked against each item's stats: Rockfury Bracers are the wrist pick, Don
+  Mauricio's Band of Domination is ring 2, and Deadwalker Mantle is the shoulder backup.
+- Channeler's Ring now shows its price, 75 Reals.
+
 ### 0.4.1
 - RavenKit is in the minimap's addon compartment; click it to open or close the gear window.
 

@@ -5,7 +5,7 @@
 local _, ns = ...
 
 local GEAR, PLACES = ns.GEAR, ns.GEAR_PLACES
-local REAL, TAILORING = ns.GEAR_REAL, ns.GEAR_TAILORING
+local REAL, REAL_CURRENCY, TAILORING = ns.GEAR_REAL, ns.GEAR_REAL_CURRENCY, ns.GEAR_TAILORING
 
 local issecretvalue = issecretvalue or function() return false end
 local GetItemCount = C_Item and C_Item.GetItemCount or GetItemCount
@@ -107,9 +107,17 @@ local function HowText(item, skill)
 	return table.concat(parts, ", ")
 end
 
+-- Reals held: the currency, or the bag item if the currency reads nothing.
+local function RealCount()
+	local info = C_CurrencyInfo and C_CurrencyInfo.GetCurrencyInfo and C_CurrencyInfo.GetCurrencyInfo(REAL_CURRENCY)
+	local n = info and info.quantity
+	if not issecretvalue(n) and type(n) == "number" and n > 0 then return n end
+	return Count(REAL, true)
+end
+
 -- "Reals: 47. Arcanoweave Cloak needs 28 more; everything needs 153 more."
 local function RealText()
-	local have, total, cheapest = Count(REAL, true), 0, nil
+	local have, total, cheapest = RealCount(), 0, nil
 	for _, entry in ipairs(GEAR) do
 		local item = entry.best
 		if item.real and not Owned(item) then
@@ -232,6 +240,14 @@ local function HookTooltips()
 				AddTooltipLine(tooltip, data and data.id)
 			end
 		end)
+		if Enum.TooltipDataType.Currency then
+			TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Currency, function(tooltip, data)
+				local id = data and data.id
+				if tooltip == GameTooltip and not issecretvalue(id) and id == REAL_CURRENCY then
+					AddTooltipLine(tooltip, REAL)
+				end
+			end)
+		end
 	end
 end
 
@@ -517,6 +533,7 @@ frame:SetScript("OnEvent", function(_, event)
 		frame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 		-- Not on every client; registering an unknown event is an error.
 		pcall(frame.RegisterEvent, frame, "SKILL_LINES_CHANGED")
+		pcall(frame.RegisterEvent, frame, "CURRENCY_DISPLAY_UPDATE")
 		pcall(frame.RegisterEvent, frame, "BANKFRAME_OPENED")
 	elseif event == "PLAYER_ENTERING_WORLD" then
 		RequestScan(4)

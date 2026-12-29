@@ -3,7 +3,7 @@
 ## IconTexture: Interface\AddOns\RavenKit\Media\Icon
 ## Notes: One-command macros, action bar slots and keybinds for Raven Soulbinder (warlock), plus a pre-raid gear tracker. /ravenkit
 ## Author: Derek Ross
-## Version: 0.4.1
+## Version: 0.4.2
 ## AddonCompartmentFunc: RavenKit_OnAddonCompartmentClick
 ## OptionalDeps: ElvUI, Grimoire
 ## SavedVariablesPerCharacter: RavenKitCharDB
