@@ -152,6 +152,9 @@ MIT. See `LICENSE`.
 
 ## Changelog
 
+### 0.4.4
+- Fixed: the gear report left out crafted items, such as Robe of the Void.
+
 ### 0.4.3
 - The gear window shows your Dreadmist set bonus: how many pieces you're wearing and whether the
   +18 spell power (three pieces) is on. Hovering a slot warns you when replacing its piece would

@@ -205,10 +205,11 @@ local SLOTS = { "Head", "Neck", "Shoulders", "Shirt", "Chest", "Waist", "Legs", 
 	"Ring 1", "Ring 2", "Trinket 1", "Trinket 2", "Back", "Weapon", "Off-hand", "Wand" }
 local SHADOW = 6
 
--- "Name", itemID, "itemID:enchant:..." from an item link
+-- "Name", itemID, "itemID:enchant:..." from an item link. Crafted items have the crafter's GUID
+-- ("Player-1234-0ABCDEF0") in theirs, so the data isn't only digits.
 local function ParseLink(link)
 	if issecretvalue(link) or type(link) ~= "string" then return end
-	local data, name = link:match("|Hitem:([%-%d:]+)|h%[(.-)%]|h")
+	local data, name = link:match("|Hitem:([^|]+)|h%[(.-)%]|h")
 	if data then return name, tonumber(data:match("^%d+")), (data:gsub(":+$", "")) end
 end
 

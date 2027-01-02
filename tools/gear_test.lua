@@ -63,8 +63,10 @@ fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD")
 check("first scan is silent", #out == 0)
 check("no report until gear is readable", RavenKitCharDB.report == nil)
 linked[1] = "|cnIQ3:|Hitem:22267:2544:::::::60:::::|h[Spellweaver's Turban]|h|r"
+linked[5] = "|cnIQ4:|Hitem:14153::::::::60:1490::13::::Player-1234-0ABCDEF0:|h[Robe of the Void]|h|r"
 ns.GearCommand("report"); out = {}
 local report = RavenKitCharDB.report
+check("report reads crafted items", report.worn.Chest and report.worn.Chest.id == 14153)
 check("report has worn gear with its enchant", report.worn.Head.id == 22267 and report.worn.Head.name == "Spellweaver's Turban" and report.worn.Head.link:find("^22267:2544"))
 check("report lists only spare gear", #report.spare == 1 and report.spare[1].name == "Dreadmist Mantle")
 check("report stats survive a missing one", report.stats.shadowPower == 212 and report.stats.spellHit == nil and report.tailoring == 243)
