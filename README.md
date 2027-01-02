@@ -45,11 +45,17 @@ running setup, and undo doesn't touch it.
 - Items count when equipped, in your bags or in your bank, and stay counted once seen. If that's
   wrong (say you sold one), right-click the row to correct it; right-click again for automatic.
 - The top shows your Tarnished Undermine Reals against what's left to buy, and your Tailoring skill.
+- It also shows whether your Dreadmist set bonus is on (any three pieces worn: +18 spell power).
+  Hovering a slot warns you if replacing the piece there would turn it off.
 - Entering a dungeon prints what you still need there. New items print a "Got it" line, and item
   tooltips say when something is on the list.
 - RavenKit is also in the addon compartment (the addons button by the minimap): click it to open
   or close the window.
 - `/ravenkit gear list` prints the missing items in chat.
+- RavenKit saves a gear report (what you're wearing, spare gear in your bags, a few stats) to its
+  settings file, so it can be read outside the game. The game writes the file on `/reload` and
+  logout. `/ravenkit gear report` refreshes it; `lua5.1 tools/report.lua` prints it. Nothing is
+  sent anywhere.
 - `/ravenkit gear alerts`, `dungeon` or `tooltips` turns each of those on or off.
 - `/ravenkit gear reset` clears hand marks and re-reads your gear.
 
@@ -145,6 +151,13 @@ was placed).
 MIT. See `LICENSE`.
 
 ## Changelog
+
+### 0.4.3
+- The gear window shows your Dreadmist set bonus: how many pieces you're wearing and whether the
+  +18 spell power (three pieces) is on. Hovering a slot warns you when replacing its piece would
+  turn the bonus off, and Dreadmist item tooltips show the count.
+- RavenKit saves what you're wearing to its settings file, for gear advice outside the game
+  (`/ravenkit gear report`).
 
 ### 0.4.2
 - Fixed: Tarnished Undermine Reals always showed 0. They're a currency in WoW Forever, and are

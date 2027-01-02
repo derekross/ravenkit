@@ -4,7 +4,7 @@
 
 local _, ns = ...
 
-local GEAR, PLACES = ns.GEAR, ns.GEAR_PLACES
+local GEAR, PLACES, SET = ns.GEAR, ns.GEAR_PLACES, ns.GEAR_SET
 local REAL, REAL_CURRENCY, TAILORING = ns.GEAR_REAL, ns.GEAR_REAL_CURRENCY, ns.GEAR_TAILORING
 
 local issecretvalue = issecretvalue or function() return false end
@@ -59,6 +59,39 @@ local function Owned(item)
 	if mark == "have" then return "marked" end
 end
 
+-- Set pieces worn now, and the one in this slot if there is one.
+local function SetWorn(slot)
+	local n, here = 0, nil
+	for id, piece in pairs(SET.pieces) do
+		if equipped[id] then
+			n = n + 1
+			if piece.slot == slot then here = piece end
+		end
+	end
+	return n, here
+end
+
+-- "Dreadmist: 3 worn, +18 spell power on"
+local function SetText()
+	local n = SetWorn()
+	if n >= SET.need then
+		return ("%s: %d worn, %s+%d spell power on|r"):format(SET.name, n, GREEN, SET.power)
+	end
+	return ("%s: %d of %d worn, +%d spell power off"):format(SET.name, n, SET.need, SET.power)
+end
+
+-- What replacing the set piece worn in this slot does to the bonus, or nil if it's no matter.
+local function SetWarning(slot)
+	local n, here = SetWorn(slot)
+	if not here or n ~= SET.need then return end
+	local text = ("Replacing %s turns off the +%d spell power set bonus"):format(here.name, SET.power)
+	local spare = SET.pieces[SET.spare]
+	if not equipped[SET.spare] and Count(SET.spare, true) > 0 then
+		return text .. (", unless you put on %s."):format(spare.name)
+	end
+	return text .. "."
+end
+
 local OWNED_TEXT = {
 	equipped = GREEN .. "Equipped|r",
 	bags = GREEN .. "In bags|r",
@@ -70,6 +103,8 @@ local function StatusText(entry)
 	local owned = Owned(entry.best)
 	if owned then return OWNED_TEXT[owned], true end
 	if Owned(entry.backup) then return YELLOW .. "Backup|r", false end
+	local _, piece = SetWorn(entry.slot)
+	if piece then return YELLOW .. SET.name .. "|r", false end
 	return GREY .. "Needed|r", false
 end
 
@@ -160,6 +195,57 @@ local function MissingByPlace()
 	return order
 end
 
+-- =====================================================================================
+-- Gear report: what's worn, spare gear in the bags and a few stats, kept in the saved
+-- variables so it can be read outside the game (tools/report.lua). The game writes that
+-- file on /reload and logout.
+-- =====================================================================================
+
+local SLOTS = { "Head", "Neck", "Shoulders", "Shirt", "Chest", "Waist", "Legs", "Feet", "Wrists", "Hands",
+	"Ring 1", "Ring 2", "Trinket 1", "Trinket 2", "Back", "Weapon", "Off-hand", "Wand" }
+local SHADOW = 6
+
+-- "Name", itemID, "itemID:enchant:..." from an item link
+local function ParseLink(link)
+	if issecretvalue(link) or type(link) ~= "string" then return end
+	local data, name = link:match("|Hitem:([%-%d:]+)|h%[(.-)%]|h")
+	if data then return name, tonumber(data:match("^%d+")), (data:gsub(":+$", "")) end
+end
+
+local function Number(func, ...)
+	if not func then return end
+	local ok, n = pcall(func, ...)
+	if ok and not issecretvalue(n) and type(n) == "number" then return math.floor(n * 100 + 0.5) / 100 end
+end
+
+local function SaveReport()
+	local report = { time = time(), level = Number(UnitLevel, "player"), worn = {}, spare = {}, stats = {
+		shadowPower = Number(GetSpellBonusDamage, SHADOW),
+		shadowCrit = Number(GetSpellCritChance, SHADOW),
+		spellHit = Number(GetSpellHitModifier),
+		health = Number(UnitHealthMax, "player"),
+		mana = Number(UnitPowerMax, "player", 0),
+	}, tailoring = TailoringSkill(), reals = RealCount(), set = (SetWorn()) }
+	for slot, label in ipairs(SLOTS) do
+		local name, id, link = ParseLink(GetInventoryItemLink("player", slot))
+		if id then report.worn[label] = { name = name, id = id, link = link } end
+	end
+	local instant = C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant
+	if C_Container and C_Container.GetContainerNumSlots and instant then
+		for bag = 0, 4 do
+			for i = 1, C_Container.GetContainerNumSlots(bag) or 0 do
+				local name, id, link = ParseLink(C_Container.GetContainerItemLink(bag, i))
+				local equip = id and select(4, instant(id))
+				if type(equip) == "string" and equip ~= "" and equip ~= "INVTYPE_BAG" and equip ~= "INVTYPE_NON_EQUIP_IGNORE" then
+					table.insert(report.spare, { name = name, id = id, link = link, slot = equip })
+				end
+			end
+		end
+	end
+	-- At login the gear may not be readable yet: keep the last good report.
+	if next(report.worn) then RavenKitCharDB.report = report end
+end
+
 -- Remember what's owned and announce new items. The first scan of a character is silent.
 local function Scan()
 	ReadEquipped()
@@ -175,6 +261,7 @@ local function Scan()
 		end
 	end
 	db.scanned = true
+	SaveReport()
 	if window and window:IsShown() then Refresh() end
 end
 
@@ -228,6 +315,9 @@ local function AddTooltipLine(tooltip, id)
 	local info = byID[id]
 	if info then
 		tooltip:AddLine(("RavenKit: %s for %s"):format(info.best and "best" or "backup", info.entry.slot), 0.79, 0.64, 1)
+	elseif SET.pieces[id] then
+		ReadEquipped()
+		tooltip:AddLine("RavenKit: " .. SetText(), 0.79, 0.64, 1, true)
 	elseif id == REAL then
 		tooltip:AddLine((RealText()), 0.79, 0.64, 1, true)
 	end
@@ -278,6 +368,8 @@ local function RowTooltip(row)
 	GameTooltip:AddLine(" ")
 	GameTooltip:AddLine(("Backup: %s"):format(backup.name), 1, 0.82, 0)
 	GameTooltip:AddLine(PLACES[backup.place].name .. (how ~= "" and ": " .. how or ""), 1, 1, 1, true)
+	local warning = SetWarning(entry.slot)
+	if warning then GameTooltip:AddLine(warning, 1, 0.5, 0.25, true) end
 	GameTooltip:AddLine(db.marks[entry.best.id] and "Marked by hand. Right-click for automatic."
 		or "Right-click to correct this by hand.", 0.6, 0.6, 0.6)
 	GameTooltip:Show()
@@ -370,12 +462,12 @@ local function CreateWindow()
 	f.info:SetSpacing(3)
 
 	f.missing = MakeTab(f, "Where to go", "missing")
-	f.missing:SetPoint("TOPLEFT", 14, -84)
+	f.missing:SetPoint("TOPLEFT", 14, -94)
 	f.all = MakeTab(f, "All slots", "all")
 	f.all:SetPoint("LEFT", f.missing, "RIGHT", 6, 0)
 
 	f.scroll = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
-	f.scroll:SetPoint("TOPLEFT", 14, -114)
+	f.scroll:SetPoint("TOPLEFT", 14, -124)
 	f.scroll:SetPoint("BOTTOMRIGHT", -32, 12)
 	f.content = CreateFrame("Frame", nil, f.scroll)
 	f.content:SetSize(WIDTH - 48, 10)
@@ -390,7 +482,7 @@ function Refresh()
 	local skill = TailoringSkill()
 	window.title:SetText(("Pre-raid gear: %d of %d"):format(best, #GEAR))
 	window.info:SetText((RealText()) .. "\n" .. (skill and ("Tailoring: %d"):format(skill) or "Tailoring: not learned")
-		.. (backup > 0 and ("   Backups in use: %d"):format(backup) or ""))
+		.. (backup > 0 and ("   Backups in use: %d"):format(backup) or "") .. "\n" .. SetText())
 	window.missing:SetEnabled(db.view ~= "missing")
 	window.all:SetEnabled(db.view ~= "all")
 
@@ -460,6 +552,7 @@ local function List()
 	local skill = TailoringSkill()
 	Print(("Pre-raid gear: %d of %d, %d backups in use."):format(best, #GEAR, backup))
 	print("  " .. (RealText()))
+	print("  " .. SetText())
 	for _, group in ipairs(MissingByPlace()) do
 		print(("  %s%s|r"):format(YELLOW, group.place.name))
 		for _, entry in ipairs(group.entries) do
@@ -479,6 +572,9 @@ function ns.GearCommand(arg)
 		Toggle()
 	elseif arg == "list" then
 		List()
+	elseif arg == "report" then
+		Scan()
+		Print("Gear report saved. Type /reload to write it to disk.")
 	elseif arg == "reset" then
 		wipe(db.marks)
 		wipe(db.seen)
@@ -491,6 +587,7 @@ function ns.GearCommand(arg)
 	else
 		Print("/ravenkit gear - open the gear window")
 		Print("/ravenkit gear list - what's missing, in chat")
+		Print("/ravenkit gear report - save what you're wearing to RavenKit's settings file")
 		Print("/ravenkit gear alerts | dungeon | tooltips - turn each on or off")
 		Print("/ravenkit gear reset - clear hand marks and re-read your gear")
 	end

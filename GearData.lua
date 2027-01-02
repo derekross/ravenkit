@@ -25,6 +25,22 @@ ns.GEAR_PLACES = {
 	silithus = { name = "Cenarion Hold, Silithus" },
 }
 
+-- Dreadmist Raiment: any three pieces worn give the spell power bonus. Checked 2026-12-29.
+--   spare = the piece that costs least to put back on when another one is replaced
+ns.GEAR_SET = {
+	name = "Dreadmist", need = 3, power = 18, spare = 16701,
+	pieces = {
+		[16698] = { name = "Dreadmist Mask", slot = "Head" },
+		[16701] = { name = "Dreadmist Mantle", slot = "Shoulders" },
+		[16700] = { name = "Dreadmist Robe", slot = "Chest" },
+		[16703] = { name = "Dreadmist Bracers", slot = "Wrists" },
+		[16705] = { name = "Dreadmist Wraps", slot = "Hands" },
+		[16702] = { name = "Dreadmist Belt", slot = "Waist" },
+		[16699] = { name = "Dreadmist Leggings", slot = "Legs" },
+		[16704] = { name = "Dreadmist Sandals", slot = "Feet" },
+	},
+}
+
 -- One entry per slot, in character pane order.
 --   best / backup: id, name, place, how (boss, quest or note), and optionally
 --     drop  = percent chance      real  = cost in Reals
